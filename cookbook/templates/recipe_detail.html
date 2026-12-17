@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.title }} &middot; Kitchen Ledger{% endblock %}
+
+{% block content %}
+  <div class="breadcrumb">
+    <a href="{{ url_for('cookbook.index') }}">&larr; Back to all recipes</a>
+  </div>
+
+  <article class="recipe-detail">
+    <header class="detail-header">
+      <div>
+        {% if recipe.tags %}
+          <div class="tag-row">
+            {% for tag in recipe.tags %}
+              <a class="tag-chip" href="{{ url_for('cookbook.index', tag=tag.id) }}">
+                {{ tag.name }}
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <h1>{{ recipe.title }}</h1>
+        <p class="detail-meta">
+          {{ recipe.ingredients_list|length }}
+          ingredient{{ '' if recipe.ingredients_list|length == 1 else 's' }}
+          &middot; Updated {{ recipe.updated_at[:10] }}
+        </p>
+      </div>
+
+      <div class="detail-actions">
+        <a class="btn btn-secondary" href="{{ url_for('cookbook.edit_recipe_view', recipe_id=recipe.id) }}">
+          Edit Recipe
+        </a>
+        <form
+          method="post"
+          action="{{ url_for('cookbook.delete_recipe_view', recipe_id=recipe.id) }}"
+          data-confirm-delete="Delete &ldquo;{{ recipe.title }}&rdquo;? This cannot be undone."
+        >
+          <button class="btn btn-danger" type="submit">Delete</button>
+        </form>
+      </div>
+    </header>
+
+    <div class="detail-columns">
+      <section class="detail-panel ingredients-panel">
+        <h2>Ingredients</h2>
+        <p class="panel-hint">Check off items as you gather them.</p>
+        <ul class="checklist">
+          {% for ingredient in recipe.ingredients_list %}
+            <li>
+              <label class="check-item">
+                <input type="checkbox" class="ingredient-checkbox" />
+                <span>{{ ingredient }}</span>
+              </label>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="detail-panel preparation-panel">
+        <h2>Preparation</h2>
+        <div class="preparation-body">
+          {% for paragraph in recipe.preparation.split('\n\n') %}
+            {% if paragraph.strip() %}
+              <p>
+                {%- for line in paragraph.strip().splitlines() -%}
+                  {{ line }}{% if not loop.last %}<br />{% endif %}
+                {%- endfor -%}
+              </p>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </article>
+{% endblock %}

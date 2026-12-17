@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Recipes &middot; Kitchen Ledger{% endblock %}
+
+{% block content %}
+  <section class="page-hero">
+    <div>
+      <p class="eyebrow">Personal Collection</p>
+      <h1>Your Cookbook</h1>
+      <p class="subtitle">
+        Browse, search, and organize your favorite dishes by ingredient or tag.
+      </p>
+    </div>
+    <form class="search-form" method="get" action="{{ url_for('cookbook.index') }}">
+      {% if active_tag_id %}
+        <input type="hidden" name="tag" value="{{ active_tag_id }}" />
+      {% endif %}
+      <label class="sr-only" for="search-input">Search recipes</label>
+      <input
+        id="search-input"
+        class="search-input"
+        type="search"
+        name="q"
+        value="{{ query }}"
+        placeholder="Search by title, ingredient, or method..."
+      />
+      <button class="btn btn-secondary" type="submit">Search</button>
+      {% if query or active_tag_id %}
+        <a class="btn btn-ghost" href="{{ url_for('cookbook.index') }}">Clear</a>
+      {% endif %}
+    </form>
+  </section>
+
+  {% if tags %}
+    <section class="tag-filter-bar" aria-label="Filter recipes by tag">
+      <a
+        class="filter-pill {% if not active_tag_id %}is-active{% endif %}"
+        href="{{ url_for('cookbook.index', q=query or None) }}"
+      >
+        All
+      </a>
+      {% for tag in tags %}
+        <a
+          class="filter-pill {% if active_tag_id == tag.id %}is-active{% endif %}"
+          href="{{ url_for('cookbook.index', tag=tag.id, q=query or None) }}"
+        >
+          <span>{{ tag.name }}</span>
+          <span class="pill-count">{{ tag.recipe_count }}</span>
+        </a>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  {% if query or active_tag %}
+    <p class="results-summary">
+      Showing {{ recipes|length }} recipe{{ '' if recipes|length == 1 else 's' }}
+      {% if active_tag %}tagged <strong>{{ active_tag.name }}</strong>{% endif %}
+      {% if query %}matching <strong>&ldquo;{{ query }}&rdquo;</strong>{% endif %}.
+    </p>
+  {% endif %}
+
+  {% if recipes %}
+    <section class="recipe-grid" aria-label="Recipe list">
+      {% for recipe in recipes %}
+        <article class="recipe-card">
+          <div class="recipe-card-body">
+            {% if recipe.tags %}
+              <div class="tag-row">
+                {% for tag in recipe.tags %}
+                  <a
+                    class="tag-chip"
+                    href="{{ url_for('cookbook.index', tag=tag.id) }}"
+                  >
+                    {{ tag.name }}
+                  </a>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <h2 class="recipe-card-title">
+              <a href="{{ url_for('cookbook.recipe_detail', recipe_id=recipe.id) }}">
+                {{ recipe.title }}
+              </a>
+            </h2>
+
+            <p class="recipe-meta">
+              {{ recipe.ingredients_list|length }}
+              ingredient{{ '' if recipe.ingredients_list|length == 1 else 's' }}
+            </p>
+
+            <ul class="ingredient-preview">
+              {% for item in recipe.ingredients_list[:3] %}
+                <li>{{ item }}</li>
+              {% endfor %}
+              {% if recipe.ingredients_list|length > 3 %}
+                <li class="more-items">+ {{ recipe.ingredients_list|length - 3 }} more</li>
+              {% endif %}
+            </ul>
+
+            <p class="prep-preview">
+              {{ recipe.preparation[:150] }}{% if recipe.preparation|length > 150 %}&hellip;{% endif %}
+            </p>
+          </div>
+
+          <div class="recipe-card-actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('cookbook.recipe_detail', recipe_id=recipe.id) }}">
+              View Recipe
+            </a>
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('cookbook.edit_recipe_view', recipe_id=recipe.id) }}">
+              Edit
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <section class="empty-state">
+      <h2>No recipes found</h2>
+      {% if query or active_tag %}
+        <p>Try clearing your search or choosing another tag.</p>
+        <a class="btn btn-secondary" href="{{ url_for('cookbook.index') }}">Show All Recipes</a>
+      {% else %}
+        <p>Start building your cookbook by adding your first recipe.</p>
+        <a class="btn btn-primary" href="{{ url_for('cookbook.create_recipe_view') }}">+ Add Your First Recipe</a>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

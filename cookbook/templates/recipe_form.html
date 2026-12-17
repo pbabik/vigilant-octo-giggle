@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if mode == "edit" %}Edit {{ recipe.title }}{% else %}New Recipe{% endif %} &middot; Kitchen Ledger
+{% endblock %}
+
+{% block content %}
+  <div class="breadcrumb">
+    {% if mode == "edit" %}
+      <a href="{{ url_for('cookbook.recipe_detail', recipe_id=recipe.id) }}">&larr; Back to recipe</a>
+    {% else %}
+      <a href="{{ url_for('cookbook.index') }}">&larr; Back to all recipes</a>
+    {% endif %}
+  </div>
+
+  <section class="form-card">
+    <div class="form-header">
+      <h1>{% if mode == "edit" %}Edit Recipe{% else %}Create New Recipe{% endif %}</h1>
+      <p class="subtitle">
+        Fill in the dish details, list your ingredients, and select or create tags.
+      </p>
+    </div>
+
+    <form
+      method="post"
+      action="{% if mode == 'edit' %}{{ url_for('cookbook.edit_recipe_view', recipe_id=recipe.id) }}{% else %}{{ url_for('cookbook.create_recipe_view') }}{% endif %}"
+      class="recipe-form"
+      novalidate
+    >
+      <div class="field-group">
+        <label class="field-label" for="title-input">Recipe Title <span class="required">*</span></label>
+        <input
+          id="title-input"
+          class="text-input"
+          type="text"
+          name="title"
+          value="{{ form_data.title }}"
+          placeholder="e.g. Roasted Tomato Basil Soup"
+          required
+        />
+      </div>
+
+      <div class="field-group">
+        <div class="field-label-row">
+          <label class="field-label">Ingredients <span class="required">*</span></label>
+          <button type="button" id="add-ingredient-btn" class="btn btn-ghost btn-sm">
+            + Add ingredient
+          </button>
+        </div>
+        <p class="field-help">
+          Add one ingredient per row. Press Enter to add another row, or paste a multi-line list.
+        </p>
+
+        <div id="ingredients-list" class="ingredients-builder">
+          {% for item in form_data.ingredients_list %}
+            <div class="ingredient-row">
+              <input
+                type="text"
+                name="ingredients[]"
+                class="text-input ingredient-input"
+                value="{{ item }}"
+                placeholder="e.g. 2 tbsp olive oil"
+              />
+              <button
+                type="button"
+                class="btn-icon remove-ingredient-btn"
+                aria-label="Remove ingredient"
+                title="Remove ingredient"
+              >
+                &times;
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="preparation-input">
+          Preparation Description <span class="required">*</span>
+        </label>
+        <textarea
+          id="preparation-input"
+          class="text-area"
+          name="preparation"
+          rows="8"
+          placeholder="Describe each step clearly..."
+          required
+        >{{ form_data.preparation }}</textarea>
+      </div>
+
+      <fieldset class="field-group tags-fieldset">
+        <legend class="field-label">Tags</legend>
+        <p class="field-help">
+          Pick existing tags or add new ones below—your new tags are immediately added to the cookbook.
+        </p>
+
+        <div id="tag-picker" class="tag-picker">
+          {% for tag in tags %}
+            <label class="tag-option">
+              <input
+                type="checkbox"
+                name="tag_ids"
+                value="{{ tag.id }}"
+                {% if tag.id in form_data.selected_tag_ids %}checked{% endif %}
+              />
+              <span>{{ tag.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+
+        <div class="inline-tag-creator">
+          <label class="sr-only" for="new-tag-input">Add new tag</label>
+          <input
+            id="new-tag-input"
+            class="text-input"
+            type="text"
+            name="new_tags"
+            value="{{ form_data.new_tags_raw }}"
+            placeholder="Add new tag (e.g. Gluten-Free, Spicy)"
+            autocomplete="off"
+          />
+          <button type="button" id="add-tag-btn" class="btn btn-secondary">
+            Add Tag
+          </button>
+        </div>
+        <p id="tag-feedback" class="tag-feedback" aria-live="polite"></p>
+      </fieldset>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">
+          {% if mode == "edit" %}Save Changes{% else %}Create Recipe{% endif %}
+        </button>
+        {% if mode == "edit" %}
+          <a class="btn btn-ghost" href="{{ url_for('cookbook.recipe_detail', recipe_id=recipe.id) }}">
+            Cancel
+          </a>
+        {% else %}
+          <a class="btn btn-ghost" href="{{ url_for('cookbook.index') }}">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+{% endblock %}
